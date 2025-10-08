@@ -1,7 +1,7 @@
 "use client"
 
 import { motion } from "framer-motion"
-import { Instagram, Youtube, Camera } from "lucide-react"
+import { Instagram, Youtube, Camera, Facebook, X } from "lucide-react"
 import Link from "next/link"
 
 export default function Footer() {
@@ -44,6 +44,12 @@ export default function Footer() {
           </Link>
           <Link href="https://youtube.com" target="_blank" rel="noopener noreferrer">
             <Youtube className="w-5 h-5 text-gray-400 hover:text-red-600 transition-colors duration-300" />
+          </Link>
+          <Link href="https://facebook.com" target="_blank" rel="noopener noreferrer">
+            <Facebook className="w-5 h-5 text-gray-400 hover:text-blue-600 transition-colors duration-300" />
+          </Link>
+          <Link href="https://x.com" target="_blank" rel="noopener noreferrer">
+            <X className="w-5 h-5 text-gray-400 hover:text-gray-600 transition-colors duration-300" />
           </Link>
         </div>
       </div>
