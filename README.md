@@ -72,9 +72,6 @@ This project is licensed under the MIT License - see the [LICENSE](LICENSE) file
 
 For inquiries and bookings, please reach out through:
 - The contact form on our website
-- Email: [your-email@example.com]
-- Instagram: [@your_instagram_handle]
-
 ---
 
 <div align="center">
