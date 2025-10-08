@@ -1,103 +1,560 @@
-import Image from "next/image";
+"use client";
 
+import { motion, useInView } from "motion/react";
+import Image from "next/image";
+import Link from "next/link";
+import { useRef, useState } from "react";
+import { toast } from "sonner";
+import { ImageSkeleton } from "@/components/skeleton";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { Textarea } from "@/components/ui/textarea";
+import { Sheet, SheetContent, SheetTrigger } from "@/components/ui/sheet";
+import { ScheduleDialog } from "@/components/schedule-dialog";
+import { SITE_TITLE } from "@/lib/constants";
+
+// Black, white, grey color scheme only
+
+// Motion variants for consistent animations
+const fadeInUp = {
+  hidden: { opacity: 0, y: 60 },
+  visible: { 
+    opacity: 1, 
+    y: 0,
+    transition: { duration: 0.6 }
+  }
+};
+
+const fadeIn = {
+  hidden: { opacity: 0 },
+  visible: { 
+    opacity: 1,
+    transition: { duration: 0.8 }
+  }
+};
+
+const staggerContainer = {
+  hidden: { opacity: 0 },
+  visible: {
+    opacity: 1,
+    transition: {
+      staggerChildren: 0.2,
+      delayChildren: 0.1
+    }
+  }
+};
+
+const buttonHover = {
+  scale: 1.05,
+  transition: { duration: 0.2 }
+};
+
+const buttonTap = {
+  scale: 0.95,
+  transition: { duration: 0.1 }
+};
+
+const cardHover = {
+  scale: 1.02,
+  y: -8,
+  transition: { duration: 0.3 }
+};
+
+// Work portfolio data
+const workItems = [
+  {
+    id: 1,
+    title: "Basketball Highlights",
+    description: "From slam dunks to game-winning shots, we capture every explosive moment in photos and cinematic video",
+    image: "/gallery/basketball.jpg",
+    type: "photo"
+  },
+  {
+    id: 2,
+    title: "Soccer Stories", 
+    description: "Dramatic saves and victory celebrations come to life through our dynamic photo and video coverage",
+    image: "/gallery/soccer.jpg",
+    type: "video"
+  },
+  {
+    id: 3,
+    title: "Track & Field Excellence",
+    description: "Split-second finishes and record-breaking moments preserved in stunning stills and slow motion",
+    image: "/gallery/trackandfield.jpg",
+    type: "photo"
+  },
+  {
+    id: 4,
+    title: "Tennis in Motion",
+    description: "Perfect serves and intense rallies captured through both stop-motion photography and fluid video",
+    image: "/gallery/tennis.jpg",
+    type: "video"
+  },
+  {
+    id: 5,
+    title: "Swimming Dynamics",
+    description: "Above and below the water, we document aquatic excellence in photos and flowing video sequences",
+    image: "/gallery/swimming.jpg",
+    type: "photo"
+  }
+];
+
+// Navigation component
+function Navigation() {
+  const [isOpen, setIsOpen] = useState(false);
+
+  const scrollToSection = (sectionId: string) => {
+    const element = document.getElementById(sectionId);
+    if (element) {
+      element.scrollIntoView({ behavior: 'smooth' });
+    }
+    setIsOpen(false);
+  };
+
+  return (
+    <nav className="fixed top-0 left-0 right-0 z-50 bg-black/95 backdrop-blur-sm border-b border-gray-800">
+      <div className="max-w-7xl mx-auto px-6 py-6 flex items-center justify-between">
+        <Link href="/" className="text-2xl font-bold text-white tracking-wide">
+          {SITE_TITLE}
+        </Link>
+        
+        {/* Desktop Navigation */}
+        <div className="hidden md:flex items-center space-x-8">
+          <motion.button 
+            onClick={() => scrollToSection('hero')}
+            className="text-gray-300 hover:text-white transition-colors tracking-wide"
+            whileHover={buttonHover}
+            whileTap={buttonTap}
+          >
+            Home
+          </motion.button>
+          <motion.button 
+            onClick={() => scrollToSection('work')}
+            className="text-gray-300 hover:text-white transition-colors tracking-wide"
+            whileHover={buttonHover}
+            whileTap={buttonTap}
+          >
+            Work
+          </motion.button>
+          <motion.button 
+            onClick={() => scrollToSection('about')}
+            className="text-gray-300 hover:text-white transition-colors tracking-wide"
+            whileHover={buttonHover}
+            whileTap={buttonTap}
+          >
+            About
+          </motion.button>
+          <motion.button 
+            onClick={() => scrollToSection('contact')}
+            className="text-gray-300 hover:text-white transition-colors tracking-wide"
+            whileHover={buttonHover}
+            whileTap={buttonTap}
+          >
+            Contact
+          </motion.button>
+          <motion.div
+            whileHover={buttonHover}
+            whileTap={buttonTap}
+          >
+            <ScheduleDialog text="Book" className="bg-white text-black hover:bg-gray-200 px-6 py-2 text-sm font-semibold tracking-wide rounded-full" />
+          </motion.div>
+        </div>
+
+        {/* Mobile Navigation */}
+        <Sheet open={isOpen} onOpenChange={setIsOpen}>
+          <SheetTrigger asChild>
+            <Button variant="ghost" className="md:hidden">
+              Menu
+            </Button>
+          </SheetTrigger>
+          <SheetContent side="right" className="bg-black border-gray-800">
+            <motion.div 
+              className="flex flex-col space-y-6 mt-8"
+              variants={staggerContainer}
+              initial="hidden"
+              animate="visible"
+            >
+              <motion.button 
+                onClick={() => scrollToSection('hero')}
+                className="text-xl text-gray-300 hover:text-white transition-colors text-left tracking-wide"
+                variants={fadeInUp}
+                whileHover={buttonHover}
+                whileTap={buttonTap}
+              >
+                Home
+              </motion.button>
+              <motion.button 
+                onClick={() => scrollToSection('work')}
+                className="text-xl text-gray-300 hover:text-white transition-colors text-left tracking-wide"
+                variants={fadeInUp}
+                whileHover={buttonHover}
+                whileTap={buttonTap}
+              >
+                Work
+              </motion.button>
+              <motion.button 
+                onClick={() => scrollToSection('about')}
+                className="text-xl text-gray-300 hover:text-white transition-colors text-left tracking-wide"
+                variants={fadeInUp}
+                whileHover={buttonHover}
+                whileTap={buttonTap}
+              >
+                About
+              </motion.button>
+              <motion.button 
+                onClick={() => scrollToSection('contact')}
+                className="text-xl text-gray-300 hover:text-white transition-colors text-left tracking-wide"
+                variants={fadeInUp}
+                whileHover={buttonHover}
+                whileTap={buttonTap}
+              >
+                Contact
+              </motion.button>
+              <motion.div
+                variants={fadeInUp}
+                whileHover={buttonHover}
+                whileTap={buttonTap}
+              >
+                <ScheduleDialog 
+                  text="Book" 
+                  className="bg-white text-black hover:bg-gray-200 text-sm py-2 font-semibold tracking-wide rounded-full w-full" 
+                />
+              </motion.div>
+            </motion.div>
+          </SheetContent>
+        </Sheet>
+      </div>
+    </nav>
+  );
+}
+
+// Full-height section component
+function FullHeightSection({ 
+  id, 
+  children, 
+  className = "" 
+}: { 
+  id: string; 
+  children: React.ReactNode; 
+  className?: string;
+}) {
+  return (
+    <section 
+      id={id}
+      className={`h-screen w-full snap-start snap-always flex items-center justify-center relative ${className}`}
+    >
+      {children}
+    </section>
+  );
+}
+
+// Work section component
+function WorkSection({ 
+  item, 
+  index 
+}: { 
+  item: typeof workItems[0]; 
+  index: number;
+}) {
+  const ref = useRef(null);
+  const isInView = useInView(ref, { once: true, amount: 0.3 });
+
+  return (
+    <FullHeightSection id={`work-${item.id}`} className="relative">
+      {/* Background */}
+      <div className="absolute inset-0">
+        <Image
+          src={item.image}
+          alt={item.title}
+          fill
+          className="object-cover"
+          loading="lazy"
+          sizes="100vw"
+          placeholder="blur"
+          blurDataURL="data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAYEBQYFBAYGBQYHBwYIChAKCgkJChQODwwQFxQYGBcUFhYaHSUfGhsjHBYWICwgIyYnKSopGR8tMC0oMCUoKSj/2wBDAQcHBwoIChMKChMoGhYaKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCj/wAARCAABAAEDASIAAhEBAxEB/8QAFQABAQAAAAAAAAAAAAAAAAAAAAv/xAAUEAEAAAAAAAAAAAAAAAAAAAAA/8QAFQEBAQAAAAAAAAAAAAAAAAAAAAX/xAAUEQEAAAAAAAAAAAAAAAAAAAAA/9oADAMBAAIRAxEAPwCdABmX/9k="
+        />
+        {/* Dark gradient overlay for better text readability */}
+        <div className="absolute inset-0 bg-gradient-to-b from-black/60 via-black/40 to-black/60" />
+      </div>
+      
+      {/* Content */}
+      <motion.div 
+        className="relative z-10 text-center px-6 max-w-7xl mx-auto"
+        ref={ref}
+        initial="hidden"
+        animate={isInView ? "visible" : "hidden"}
+        variants={staggerContainer}
+        whileHover={cardHover}
+      >
+        <motion.div variants={fadeInUp} className="mb-4">
+          <span className={`inline-block px-4 py-1.5 text-sm font-medium tracking-wide rounded-full ${
+            item.type === 'video' 
+              ? 'bg-gray-800 text-white border border-gray-700' 
+              : 'bg-white/10 text-gray-300 border border-gray-800'
+          }`}>
+            {item.type === 'video' ? '🎥 Video' : '📸 Photo'}
+          </span>
+        </motion.div>
+        <motion.div variants={fadeInUp}>
+          <h2 className="font-bold mb-8 leading-tight tracking-tight" style={{ fontSize: 'clamp(2.5rem, 6vw, 6rem)' }}>
+            {item.title}
+          </h2>
+        </motion.div>
+        <motion.div variants={fadeInUp}>
+          <p className="text-xl md:text-2xl text-gray-300 max-w-3xl mx-auto leading-tight">
+            {item.description}
+          </p>
+        </motion.div>
+      </motion.div>
+    </FullHeightSection>
+  );
+}
+
+// Hero section
+function Hero() {
+  const ref = useRef(null);
+  const isInView = useInView(ref, { once: true, amount: 0.3 });
+
+  return (
+    <FullHeightSection id="hero" className="relative bg-black">
+      {/* Content */}
+      <motion.div 
+        className="relative z-10 text-center px-6 max-w-7xl mx-auto"
+        ref={ref}
+        initial="hidden"
+        animate={isInView ? "visible" : "hidden"}
+        variants={staggerContainer}
+      >
+        <motion.div variants={fadeInUp}>
+          <h1 className="font-bold mb-8 leading-tight tracking-tight" style={{ fontSize: 'clamp(3rem, 8vw, 8rem)' }}>
+            The Hidden Gem
+            <br />
+            <span className="text-gray-400">Sports Photography & Videography</span>
+          </h1>
+        </motion.div>
+        <motion.div variants={fadeInUp}>
+          <p className="text-xl md:text-2xl text-gray-300 mb-12 max-w-3xl mx-auto leading-tight">
+            Frozen in motion. Played back in motion.
+          </p>
+        </motion.div>
+        <motion.div 
+          variants={fadeInUp}
+          whileHover={buttonHover}
+          whileTap={buttonTap}
+        >
+          <ScheduleDialog 
+            text="Book Your Session" 
+            className="bg-white/90 text-black hover:bg-white hover:scale-105 transform transition-all duration-200 text-base px-8 py-3.5 font-medium rounded-full tracking-wide"
+          />
+        </motion.div>
+      </motion.div>
+    </FullHeightSection>
+  );
+}
+
+// About section
+function About() {
+  const ref = useRef(null);
+  const isInView = useInView(ref, { once: true, amount: 0.3 });
+
+  return (
+    <FullHeightSection id="about" className="relative bg-gradient-to-b from-black via-gray-900 to-black">
+      {/* About section with gradient background */}
+      <div className="absolute inset-0 bg-[radial-gradient(circle_at_center,_var(--tw-gradient-stops))] from-gray-800/20 via-transparent to-transparent opacity-40" />
+      
+      {/* Content */}
+      <motion.div 
+        className="relative z-10 text-center px-6 max-w-7xl mx-auto"
+        ref={ref}
+        initial="hidden"
+        animate={isInView ? "visible" : "hidden"}
+        variants={staggerContainer}
+        whileHover={cardHover}
+      >
+        <motion.div variants={fadeInUp}>
+          <h2 className="font-bold mb-12 leading-tight tracking-tight" style={{ fontSize: 'clamp(2.5rem, 6vw, 6rem)' }}>About The Hidden Gem</h2>
+        </motion.div>
+        <motion.div variants={fadeInUp}>
+          <p className="text-xl md:text-2xl text-gray-300 mb-8 max-w-4xl mx-auto leading-tight">
+            The Hidden Gem specializes in capturing the most intense moments in sports through both 
+            photography and videography, revealing the raw power, determination, and artistry of 
+            athletic performance from every angle.
+          </p>
+        </motion.div>
+        <motion.div variants={fadeInUp}>
+          <p className="text-lg md:text-xl text-gray-400 mb-12 max-w-4xl mx-auto leading-tight">
+            From professional leagues to amateur competitions, we bring the same level of passion 
+            and precision to every project. Whether it's a perfectly timed still or a cinematic 
+            highlight reel, we ensure your athletic moments are preserved as the hidden gems they truly are.
+          </p>
+        </motion.div>
+        <motion.div 
+          variants={fadeInUp}
+          whileHover={buttonHover}
+          whileTap={buttonTap}
+        >
+          <ScheduleDialog 
+            text="Let's Work Together" 
+            className="bg-white text-black hover:bg-gray-200 text-lg px-8 py-4 font-semibold tracking-wide"
+          />
+        </motion.div>
+      </motion.div>
+    </FullHeightSection>
+  );
+}
+
+// Contact section
+function Contact() {
+  const ref = useRef(null);
+  const isInView = useInView(ref, { once: true, amount: 0.3 });
+  const [isSubmitting, setIsSubmitting] = useState(false);
+  const [formData, setFormData] = useState({
+    name: '',
+    email: '',
+    message: ''
+  });
+
+  const handleSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setIsSubmitting(true);
+
+    try {
+      const response = await fetch('/api/contact', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify(formData),
+      });
+
+      const data = await response.json();
+
+      if (!response.ok) {
+        throw new Error(data.error || 'Failed to send message');
+      }
+
+      // Success - clear form
+      setFormData({ name: '', email: '', message: '' });
+      toast.success('Thank you for your message! We\'ll get back to you soon.');
+    } catch (error) {
+      console.error('Error:', error);
+      toast.error('Failed to send message. Please try again.');
+    } finally {
+      setIsSubmitting(false);
+    }
+  };
+
+  const handleChange = (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
+    const { name, value } = e.target;
+    setFormData(prev => ({ ...prev, [name]: value }));
+  };
+
+  return (
+    <FullHeightSection id="contact" className="relative bg-gradient-to-b from-gray-900 via-black to-black">
+      {/* Contact section with subtle pattern */}
+      <div className="absolute inset-0 bg-[linear-gradient(45deg,_var(--tw-gradient-stops))] from-gray-800/10 via-transparent to-gray-800/10 opacity-30" />
+      <div className="absolute inset-0 bg-grid-gray-800/10" style={{ 
+        backgroundImage: `linear-gradient(rgba(255,255,255,0.02) 1px, transparent 1px), 
+                         linear-gradient(90deg, rgba(255,255,255,0.02) 1px, transparent 1px)`,
+        backgroundSize: '50px 50px'
+      }} />
+      
+      {/* Content */}
+      <motion.div 
+        className="relative z-10 text-center px-6 max-w-4xl mx-auto"
+        ref={ref}
+        initial="hidden"
+        animate={isInView ? "visible" : "hidden"}
+        variants={staggerContainer}
+        whileHover={cardHover}
+      >
+        <motion.div variants={fadeInUp}>
+          <h2 className="font-bold mb-8 leading-tight tracking-tight" style={{ fontSize: 'clamp(2.5rem, 6vw, 6rem)' }}>Get In Touch</h2>
+        </motion.div>
+        <motion.div variants={fadeInUp}>
+          <p className="text-xl md:text-2xl text-gray-400 mb-16 leading-tight">Ready to capture your next moment?</p>
+        </motion.div>
+
+        <motion.form 
+          onSubmit={handleSubmit}
+          className="space-y-8 text-left max-w-2xl mx-auto"
+          variants={staggerContainer}
+        >
+          <motion.div variants={fadeInUp}>
+            <Label htmlFor="name" className="text-gray-200 text-lg font-medium tracking-wide">Name</Label>
+            <Input 
+              id="name"
+              name="name" 
+              type="text" 
+              required 
+              value={formData.name}
+              onChange={handleChange}
+              className="bg-gray-800/50 border-gray-600 focus:border-white text-white placeholder-gray-500 mt-2"
+              placeholder="Your name"
+              disabled={isSubmitting}
+            />
+          </motion.div>
+          <motion.div variants={fadeInUp}>
+            <Label htmlFor="email" className="text-gray-200 text-lg font-medium tracking-wide">Email</Label>
+            <Input 
+              id="email"
+              name="email" 
+              type="email" 
+              required 
+              value={formData.email}
+              onChange={handleChange}
+              className="bg-gray-800/50 border-gray-600 focus:border-white text-white placeholder-gray-500 mt-2"
+              placeholder="your@email.com"
+              disabled={isSubmitting}
+            />
+          </motion.div>
+          <motion.div variants={fadeInUp}>
+            <Label htmlFor="message" className="text-gray-200 text-lg font-medium tracking-wide">Message</Label>
+            <Textarea 
+              id="message"
+              name="message" 
+              required 
+              rows={4}
+              value={formData.message}
+              onChange={handleChange}
+              className="bg-gray-800/50 border-gray-600 focus:border-white text-white placeholder-gray-500 mt-2"
+              placeholder="Tell me about your project..."
+              disabled={isSubmitting}
+            />
+          </motion.div>
+          <motion.div 
+            variants={fadeInUp}
+            whileHover={isSubmitting ? undefined : buttonHover}
+            whileTap={isSubmitting ? undefined : buttonTap}
+          >
+            <Button 
+              type="submit" 
+              className="w-full bg-white text-black hover:bg-gray-200 text-lg py-4 font-semibold tracking-wide"
+              disabled={isSubmitting}
+            >
+              {isSubmitting ? 'Sending...' : 'Send Message'}
+            </Button>
+          </motion.div>
+        </motion.form>
+      </motion.div>
+    </FullHeightSection>
+  );
+}
+
+// Main page component
 export default function Home() {
   return (
-    <div className="font-sans grid grid-rows-[20px_1fr_20px] items-center justify-items-center min-h-screen p-8 pb-20 gap-16 sm:p-20">
-      <main className="flex flex-col gap-[32px] row-start-2 items-center sm:items-start">
-        <Image
-          className="dark:invert"
-          src="/next.svg"
-          alt="Next.js logo"
-          width={180}
-          height={38}
-          priority
-        />
-        <ol className="font-mono list-inside list-decimal text-sm/6 text-center sm:text-left">
-          <li className="mb-2 tracking-[-.01em]">
-            Get started by editing{" "}
-            <code className="bg-black/[.05] dark:bg-white/[.06] font-mono font-semibold px-1 py-0.5 rounded">
-              src/app/page.tsx
-            </code>
-            .
-          </li>
-          <li className="tracking-[-.01em]">
-            Save and see your changes instantly.
-          </li>
-        </ol>
-
-        <div className="flex gap-4 items-center flex-col sm:flex-row">
-          <a
-            className="rounded-full border border-solid border-transparent transition-colors flex items-center justify-center bg-foreground text-background gap-2 hover:bg-[#383838] dark:hover:bg-[#ccc] font-medium text-sm sm:text-base h-10 sm:h-12 px-4 sm:px-5 sm:w-auto"
-            href="https://vercel.com/new?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            <Image
-              className="dark:invert"
-              src="/vercel.svg"
-              alt="Vercel logomark"
-              width={20}
-              height={20}
-            />
-            Deploy now
-          </a>
-          <a
-            className="rounded-full border border-solid border-black/[.08] dark:border-white/[.145] transition-colors flex items-center justify-center hover:bg-[#f2f2f2] dark:hover:bg-[#1a1a1a] hover:border-transparent font-medium text-sm sm:text-base h-10 sm:h-12 px-4 sm:px-5 w-full sm:w-auto md:w-[158px]"
-            href="https://nextjs.org/docs?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Read our docs
-          </a>
-        </div>
-      </main>
-      <footer className="row-start-3 flex gap-[24px] flex-wrap items-center justify-center">
-        <a
-          className="flex items-center gap-2 hover:underline hover:underline-offset-4"
-          href="https://nextjs.org/learn?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          <Image
-            aria-hidden
-            src="/file.svg"
-            alt="File icon"
-            width={16}
-            height={16}
-          />
-          Learn
-        </a>
-        <a
-          className="flex items-center gap-2 hover:underline hover:underline-offset-4"
-          href="https://vercel.com/templates?framework=next.js&utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          <Image
-            aria-hidden
-            src="/window.svg"
-            alt="Window icon"
-            width={16}
-            height={16}
-          />
-          Examples
-        </a>
-        <a
-          className="flex items-center gap-2 hover:underline hover:underline-offset-4"
-          href="https://nextjs.org?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          <Image
-            aria-hidden
-            src="/globe.svg"
-            alt="Globe icon"
-            width={16}
-            height={16}
-          />
-          Go to nextjs.org →
-        </a>
-      </footer>
+    <div className="min-h-screen bg-black text-white overflow-y-scroll overflow-x-hidden snap-y snap-mandatory">
+      <Navigation />
+      <Hero />
+      <section id="work">
+        {workItems.map((item, index) => (
+          <WorkSection key={item.id} item={item} index={index} />
+        ))}
+      </section>
+      <About />
+      <Contact />
     </div>
   );
 }
