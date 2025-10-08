@@ -118,6 +118,7 @@
   }
   html, body {
     @apply overflow-x-hidden bg-black;
+    scroll-behavior: smooth;
   }
   body {
     @apply bg-background text-foreground;

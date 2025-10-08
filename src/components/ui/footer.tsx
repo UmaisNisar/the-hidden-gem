@@ -49,7 +49,7 @@ export default function Footer() {
       </div>
 
       {/* Copyright + vibe line */}
-      <div className="border-t border-gray-800 text-center py-6 text-sm text-gray-400">
+      <div className="text-center py-6 text-sm text-gray-400">
         <p>© {new Date().getFullYear()} the hidden gem · all rights reserved</p>
         <p className="mt-2 text-xs text-gray-500">
           made with ❤️ by the hidden gem team — capturing vibes on & off the field
