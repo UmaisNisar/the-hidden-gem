@@ -3,7 +3,7 @@
 import { motion, useInView } from "motion/react";
 import Image from "next/image";
 import Link from "next/link";
-import { useRef, useState } from "react";
+import { useRef, useState, useEffect } from "react";
 import { toast } from "sonner";
 import { ImageSkeleton } from "@/components/skeleton";
 import { Button } from "@/components/ui/button";
@@ -13,6 +13,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { Sheet, SheetContent, SheetTrigger } from "@/components/ui/sheet";
 import { ScheduleDialog } from "@/components/schedule-dialog";
 import { SITE_TITLE } from "@/lib/constants";
+import Footer from "@/components/ui/footer"
 
 // Black, white, grey color scheme only
 
@@ -74,7 +75,7 @@ const workItems = [
     id: 2,
     title: "Soccer Stories", 
     description: "Dramatic saves and victory celebrations come to life through our dynamic photo and video coverage",
-    image: "/gallery/soccer.jpg",
+    image: "/gallery/soccer_video.mp4",
     type: "video"
   },
   {
@@ -99,6 +100,146 @@ const workItems = [
     type: "photo"
   }
 ];
+
+// Work section component
+function WorkSection({ 
+  item, 
+  index 
+}: { 
+  item: typeof workItems[0]; 
+  index: number;
+}) {
+  const ref = useRef(null);
+  const videoRef = useRef<HTMLVideoElement>(null);
+  const isInView = useInView(ref, { once: false, amount: 0.7 });
+  const [isMuted, setIsMuted] = useState(true);
+  const [isLoaded, setIsLoaded] = useState(false);
+  const [isPlaying, setIsPlaying] = useState(false);
+
+  // Handle video playback based on visibility
+  useEffect(() => {
+    if (!videoRef.current) return;
+    const video = videoRef.current;
+
+    if (isInView) {
+      // Try to play when in view
+      video.muted = isMuted; // respect toggle
+      video.play().then(() => {
+        setIsPlaying(true);
+      }).catch(err => {
+        console.warn("Autoplay failed:", err);
+        setIsPlaying(false);
+      });
+    } else {
+      // Always pause + mute when leaving
+      video.pause();
+      video.muted = true;
+      setIsMuted(true);
+      setIsPlaying(false);
+    }
+  }, [isInView, isMuted]);
+
+  const toggleMute = () => {
+    if (videoRef.current) {
+      const newMutedState = !videoRef.current.muted;
+      videoRef.current.muted = newMutedState;
+      setIsMuted(newMutedState);
+    }
+  };
+
+  return (
+    <FullHeightSection id={`work-${item.id}`} className="relative">
+      {/* Background */}
+      <div className="absolute inset-0">
+        {item.type === 'video' && item.image.endsWith('.mp4') ? (
+          <>
+            <video
+              ref={videoRef}
+              src={item.image}
+              autoPlay
+              muted={isMuted}   
+              loop
+              playsInline
+              preload="auto"
+              className="absolute inset-0 w-full h-full object-cover"
+              onLoadedData={() => setIsLoaded(true)}
+            />
+
+            <button
+              onClick={toggleMute}
+              className="absolute bottom-8 right-8 z-20 p-3 rounded-full bg-black/50 hover:bg-black/70 transition-colors"
+            >
+              {isMuted ? (
+                <svg xmlns="http://www.w3.org/2000/svg" className="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M17.25 9.75L19.5 12l2.25-2.25M19.5 12l2.25 2.25M19.5 12l-2.25 2.25m-10.5-6l4.72-4.72a.75.75 0 011.28.53v15.88a.75.75 0 01-1.28.53l-4.72-4.72H4.5c-.88 0-1.7-.51-1.94-1.35A9.01 9.01 0 012.25 12c0-.83.11-1.63.32-2.4.24-.84 1.06-1.35 1.94-1.35h2.25z"/>
+                </svg>
+              ) : (
+                <svg xmlns="http://www.w3.org/2000/svg" className="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M19.114 5.636a9 9 0 010 12.728M16.463 8.288a5.25 5.25 0 010 7.424M6.75 8.25l4.72-4.72a.75.75 0 011.28.53v15.88a.75.75 0 01-1.28.53l-4.72-4.72H4.5c-.88 0-1.7-.51-1.94-1.35A9.01 9.01 0 012.25 12c0-.83.11-1.63.32-2.4.24-.84 1.06-1.35 1.94-1.35h2.25z"/>
+                </svg>
+              )}
+            </button>
+
+          </>
+        ) : (
+          <Image
+            src={item.image}
+            alt={item.title}
+            fill
+            className="object-cover"
+            loading="lazy"
+            sizes="100vw"
+            placeholder="blur"
+            blurDataURL="data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAYEBQYFBAYGBQYHBwYIChAKCgkJChQODwwQFxQYGBcUFhYaHSUfGhsjHBYWICwgIyYnKSopGR8tMC0oMCUoKSj/2wBDAQcHBwoIChMKChMoGhYaKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCj/wAARCAABAAEDASIAAhEBAxEB/8QAFQABAQAAAAAAAAAAAAAAAAAAAAv/xAAUEAEAAAAAAAAAAAAAAAAAAAAA/8QAFQEBAQAAAAAAAAAAAAAAAAAAAAX/xAAUEQEAAAAAAAAAAAAAAAAAAAAA/9oADAMBAAIRAxEAPwCdABmX/9k="
+          />
+        )}
+        {/* Dark gradient overlay for better text readability */}
+        <div className="absolute inset-0 bg-gradient-to-b from-black/60 via-black/40 to-black/60" />
+      </div>
+
+      {/* Content */}
+      <motion.div 
+        className="relative z-10 text-center px-6 max-w-7xl mx-auto"
+        ref={ref}
+        initial="hidden"
+        animate={isInView ? "visible" : "hidden"}
+        variants={staggerContainer}
+        whileHover={cardHover}
+      >
+        <motion.div variants={fadeInUp}>
+          <h2 className="font-bold mb-8 leading-tight tracking-tight" style={{ fontSize: 'clamp(2.5rem, 6vw, 6rem)' }}>
+            {item.title}
+          </h2>
+        </motion.div>
+        <motion.div variants={fadeInUp}>
+          <p className="text-xl md:text-2xl text-gray-300 max-w-3xl mx-auto leading-tight">
+            {item.description}
+          </p>
+        </motion.div>
+      </motion.div>
+    </FullHeightSection>
+  );
+}
+
+// Full-height section component
+function FullHeightSection({ 
+  id, 
+  children, 
+  className = "" 
+}: { 
+  id: string; 
+  children: React.ReactNode; 
+  className?: string;
+}) {
+  return (
+    <section 
+      id={id}
+      className={`h-screen w-full snap-start snap-always flex items-center justify-center relative ${className}`}
+    >
+      {children}
+    </section>
+  );
+}
 
 // Navigation component
 function Navigation() {
@@ -229,88 +370,6 @@ function Navigation() {
   );
 }
 
-// Full-height section component
-function FullHeightSection({ 
-  id, 
-  children, 
-  className = "" 
-}: { 
-  id: string; 
-  children: React.ReactNode; 
-  className?: string;
-}) {
-  return (
-    <section 
-      id={id}
-      className={`h-screen w-full snap-start snap-always flex items-center justify-center relative ${className}`}
-    >
-      {children}
-    </section>
-  );
-}
-
-// Work section component
-function WorkSection({ 
-  item, 
-  index 
-}: { 
-  item: typeof workItems[0]; 
-  index: number;
-}) {
-  const ref = useRef(null);
-  const isInView = useInView(ref, { once: true, amount: 0.3 });
-
-  return (
-    <FullHeightSection id={`work-${item.id}`} className="relative">
-      {/* Background */}
-      <div className="absolute inset-0">
-        <Image
-          src={item.image}
-          alt={item.title}
-          fill
-          className="object-cover"
-          loading="lazy"
-          sizes="100vw"
-          placeholder="blur"
-          blurDataURL="data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAYEBQYFBAYGBQYHBwYIChAKCgkJChQODwwQFxQYGBcUFhYaHSUfGhsjHBYWICwgIyYnKSopGR8tMC0oMCUoKSj/2wBDAQcHBwoIChMKChMoGhYaKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCj/wAARCAABAAEDASIAAhEBAxEB/8QAFQABAQAAAAAAAAAAAAAAAAAAAAv/xAAUEAEAAAAAAAAAAAAAAAAAAAAA/8QAFQEBAQAAAAAAAAAAAAAAAAAAAAX/xAAUEQEAAAAAAAAAAAAAAAAAAAAA/9oADAMBAAIRAxEAPwCdABmX/9k="
-        />
-        {/* Dark gradient overlay for better text readability */}
-        <div className="absolute inset-0 bg-gradient-to-b from-black/60 via-black/40 to-black/60" />
-      </div>
-      
-      {/* Content */}
-      <motion.div 
-        className="relative z-10 text-center px-6 max-w-7xl mx-auto"
-        ref={ref}
-        initial="hidden"
-        animate={isInView ? "visible" : "hidden"}
-        variants={staggerContainer}
-        whileHover={cardHover}
-      >
-        <motion.div variants={fadeInUp} className="mb-4">
-          <span className={`inline-block px-4 py-1.5 text-sm font-medium tracking-wide rounded-full ${
-            item.type === 'video' 
-              ? 'bg-gray-800 text-white border border-gray-700' 
-              : 'bg-white/10 text-gray-300 border border-gray-800'
-          }`}>
-            {item.type === 'video' ? '🎥 Video' : '📸 Photo'}
-          </span>
-        </motion.div>
-        <motion.div variants={fadeInUp}>
-          <h2 className="font-bold mb-8 leading-tight tracking-tight" style={{ fontSize: 'clamp(2.5rem, 6vw, 6rem)' }}>
-            {item.title}
-          </h2>
-        </motion.div>
-        <motion.div variants={fadeInUp}>
-          <p className="text-xl md:text-2xl text-gray-300 max-w-3xl mx-auto leading-tight">
-            {item.description}
-          </p>
-        </motion.div>
-      </motion.div>
-    </FullHeightSection>
-  );
-}
-
 // Hero section
 function Hero() {
   const ref = useRef(null);
@@ -359,10 +418,17 @@ function About() {
   const isInView = useInView(ref, { once: true, amount: 0.3 });
 
   return (
-    <FullHeightSection id="about" className="relative bg-gradient-to-b from-black via-gray-900 to-black">
-      {/* About section with gradient background */}
-      <div className="absolute inset-0 bg-[radial-gradient(circle_at_center,_var(--tw-gradient-stops))] from-gray-800/20 via-transparent to-transparent opacity-40" />
-      
+    <FullHeightSection id="about" className="relative bg-black">
+      {/* Subtle grid overlay */}
+      <div
+        className="absolute inset-0 opacity-10"
+        style={{
+          backgroundImage: `linear-gradient(rgba(255,255,255,0.05) 1px, transparent 1px),
+                           linear-gradient(90deg, rgba(255,255,255,0.05) 1px, transparent 1px)`,
+          backgroundSize: '50px 50px'
+        }}
+      />
+
       {/* Content */}
       <motion.div 
         className="relative z-10 text-center px-6 max-w-7xl mx-auto"
@@ -373,7 +439,10 @@ function About() {
         whileHover={cardHover}
       >
         <motion.div variants={fadeInUp}>
-          <h2 className="font-bold mb-12 leading-tight tracking-tight" style={{ fontSize: 'clamp(2.5rem, 6vw, 6rem)' }}>About The Hidden Gem</h2>
+          <h2 className="font-bold mb-12 leading-tight tracking-tight text-white"
+            style={{ fontSize: 'clamp(2.5rem, 6vw, 6rem)' }}>
+            About The Hidden Gem
+          </h2>
         </motion.div>
         <motion.div variants={fadeInUp}>
           <p className="text-xl md:text-2xl text-gray-300 mb-8 max-w-4xl mx-auto leading-tight">
@@ -404,16 +473,13 @@ function About() {
   );
 }
 
+
 // Contact section
 function Contact() {
   const ref = useRef(null);
   const isInView = useInView(ref, { once: true, amount: 0.3 });
   const [isSubmitting, setIsSubmitting] = useState(false);
-  const [formData, setFormData] = useState({
-    name: '',
-    email: '',
-    message: ''
-  });
+  const [formData, setFormData] = useState({ name: '', email: '', message: '' });
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -422,19 +488,13 @@ function Contact() {
     try {
       const response = await fetch('/api/contact', {
         method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-        },
+        headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(formData),
       });
 
       const data = await response.json();
+      if (!response.ok) throw new Error(data.error || 'Failed to send message');
 
-      if (!response.ok) {
-        throw new Error(data.error || 'Failed to send message');
-      }
-
-      // Success - clear form
       setFormData({ name: '', email: '', message: '' });
       toast.success('Thank you for your message! We\'ll get back to you soon.');
     } catch (error) {
@@ -451,15 +511,17 @@ function Contact() {
   };
 
   return (
-    <FullHeightSection id="contact" className="relative bg-gradient-to-b from-gray-900 via-black to-black">
-      {/* Contact section with subtle pattern */}
-      <div className="absolute inset-0 bg-[linear-gradient(45deg,_var(--tw-gradient-stops))] from-gray-800/10 via-transparent to-gray-800/10 opacity-30" />
-      <div className="absolute inset-0 bg-grid-gray-800/10" style={{ 
-        backgroundImage: `linear-gradient(rgba(255,255,255,0.02) 1px, transparent 1px), 
-                         linear-gradient(90deg, rgba(255,255,255,0.02) 1px, transparent 1px)`,
-        backgroundSize: '50px 50px'
-      }} />
-      
+    <FullHeightSection id="contact" className="relative bg-black">
+      {/* Subtle grid overlay */}
+      <div
+        className="absolute inset-0 opacity-10"
+        style={{
+          backgroundImage: `linear-gradient(rgba(255,255,255,0.05) 1px, transparent 1px),
+                           linear-gradient(90deg, rgba(255,255,255,0.05) 1px, transparent 1px)`,
+          backgroundSize: '50px 50px'
+        }}
+      />
+
       {/* Content */}
       <motion.div 
         className="relative z-10 text-center px-6 max-w-4xl mx-auto"
@@ -470,10 +532,15 @@ function Contact() {
         whileHover={cardHover}
       >
         <motion.div variants={fadeInUp}>
-          <h2 className="font-bold mb-8 leading-tight tracking-tight" style={{ fontSize: 'clamp(2.5rem, 6vw, 6rem)' }}>Get In Touch</h2>
+          <h2 className="font-bold mb-8 leading-tight tracking-tight text-white"
+            style={{ fontSize: 'clamp(2.5rem, 6vw, 6rem)' }}>
+            Get In Touch
+          </h2>
         </motion.div>
         <motion.div variants={fadeInUp}>
-          <p className="text-xl md:text-2xl text-gray-400 mb-16 leading-tight">Ready to capture your next moment?</p>
+          <p className="text-xl md:text-2xl text-gray-300 mb-16 leading-tight">
+            Ready to capture your next moment?
+          </p>
         </motion.div>
 
         <motion.form 
@@ -484,13 +551,9 @@ function Contact() {
           <motion.div variants={fadeInUp}>
             <Label htmlFor="name" className="text-gray-200 text-lg font-medium tracking-wide">Name</Label>
             <Input 
-              id="name"
-              name="name" 
-              type="text" 
-              required 
-              value={formData.name}
-              onChange={handleChange}
-              className="bg-gray-800/50 border-gray-600 focus:border-white text-white placeholder-gray-500 mt-2"
+              id="name" name="name" type="text" required
+              value={formData.name} onChange={handleChange}
+              className="bg-gray-900 border-gray-700 focus:border-white text-white placeholder-gray-500 mt-2"
               placeholder="Your name"
               disabled={isSubmitting}
             />
@@ -498,13 +561,9 @@ function Contact() {
           <motion.div variants={fadeInUp}>
             <Label htmlFor="email" className="text-gray-200 text-lg font-medium tracking-wide">Email</Label>
             <Input 
-              id="email"
-              name="email" 
-              type="email" 
-              required 
-              value={formData.email}
-              onChange={handleChange}
-              className="bg-gray-800/50 border-gray-600 focus:border-white text-white placeholder-gray-500 mt-2"
+              id="email" name="email" type="email" required
+              value={formData.email} onChange={handleChange}
+              className="bg-gray-900 border-gray-700 focus:border-white text-white placeholder-gray-500 mt-2"
               placeholder="your@email.com"
               disabled={isSubmitting}
             />
@@ -512,24 +571,16 @@ function Contact() {
           <motion.div variants={fadeInUp}>
             <Label htmlFor="message" className="text-gray-200 text-lg font-medium tracking-wide">Message</Label>
             <Textarea 
-              id="message"
-              name="message" 
-              required 
-              rows={4}
-              value={formData.message}
-              onChange={handleChange}
-              className="bg-gray-800/50 border-gray-600 focus:border-white text-white placeholder-gray-500 mt-2"
+              id="message" name="message" required rows={4}
+              value={formData.message} onChange={handleChange}
+              className="bg-gray-900 border-gray-700 focus:border-white text-white placeholder-gray-500 mt-2"
               placeholder="Tell me about your project..."
               disabled={isSubmitting}
             />
           </motion.div>
-          <motion.div 
-            variants={fadeInUp}
-            whileHover={isSubmitting ? undefined : buttonHover}
-            whileTap={isSubmitting ? undefined : buttonTap}
-          >
+          <motion.div variants={fadeInUp} whileHover={!isSubmitting ? buttonHover : undefined} whileTap={!isSubmitting ? buttonTap : undefined}>
             <Button 
-              type="submit" 
+              type="submit"
               className="w-full bg-white text-black hover:bg-gray-200 text-lg py-4 font-semibold tracking-wide"
               disabled={isSubmitting}
             >
@@ -541,6 +592,7 @@ function Contact() {
     </FullHeightSection>
   );
 }
+
 
 // Main page component
 export default function Home() {
@@ -555,6 +607,7 @@ export default function Home() {
       </section>
       <About />
       <Contact />
+      <Footer />
     </div>
   );
 }

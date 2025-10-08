@@ -5,6 +5,7 @@ import * as SheetPrimitive from "@radix-ui/react-dialog"
 import { XIcon } from "lucide-react"
 
 import { cn } from "@/lib/utils"
+import { ScheduleDialog } from "@/components/schedule-dialog"
 
 function Sheet({ ...props }: React.ComponentProps<typeof SheetPrimitive.Root>) {
   return <SheetPrimitive.Root data-slot="sheet" {...props} />
@@ -46,36 +47,78 @@ function SheetOverlay({
 
 function SheetContent({
   className,
-  children,
   side = "right",
   ...props
 }: React.ComponentProps<typeof SheetPrimitive.Content> & {
   side?: "top" | "right" | "bottom" | "left"
 }) {
+  const scrollToSection = (id: string) => {
+    const el = document.getElementById(id)
+    if (el) {
+      el.scrollIntoView({ behavior: "smooth" })
+    }
+  }
+
   return (
     <SheetPortal>
       <SheetOverlay />
       <SheetPrimitive.Content
         data-slot="sheet-content"
         className={cn(
-          "bg-background data-[state=open]:animate-in data-[state=closed]:animate-out fixed z-50 flex flex-col gap-4 shadow-lg transition ease-in-out data-[state=closed]:duration-300 data-[state=open]:duration-500",
+          // base styles
+          "bg-black text-white data-[state=open]:animate-in data-[state=closed]:animate-out fixed z-50 flex flex-col px-8 py-12 shadow-lg transition ease-in-out data-[state=closed]:duration-300 data-[state=open]:duration-500",
+
+          // right drawer
           side === "right" &&
-            "data-[state=closed]:slide-out-to-right data-[state=open]:slide-in-from-right inset-y-0 right-0 h-full w-3/4 border-l sm:max-w-sm",
+            "data-[state=closed]:slide-out-to-right data-[state=open]:slide-in-from-right inset-y-0 right-0 h-full w-3/4 sm:max-w-xs border-l border-gray-800",
+
+          // left drawer
           side === "left" &&
-            "data-[state=closed]:slide-out-to-left data-[state=open]:slide-in-from-left inset-y-0 left-0 h-full w-3/4 border-r sm:max-w-sm",
+            "data-[state=closed]:slide-out-to-left data-[state=open]:slide-in-from-left inset-y-0 left-0 h-full w-3/4 sm:max-w-xs border-r border-gray-800",
+
+          // top drawer
           side === "top" &&
-            "data-[state=closed]:slide-out-to-top data-[state=open]:slide-in-from-top inset-x-0 top-0 h-auto border-b",
+            "data-[state=closed]:slide-out-to-top data-[state=open]:slide-in-from-top inset-x-0 top-0 h-auto border-b border-gray-800",
+
+          // bottom drawer
           side === "bottom" &&
-            "data-[state=closed]:slide-out-to-bottom data-[state=open]:slide-in-from-bottom inset-x-0 bottom-0 h-auto border-t",
+            "data-[state=closed]:slide-out-to-bottom data-[state=open]:slide-in-from-bottom inset-x-0 bottom-0 h-auto border-t border-gray-800",
+
           className
         )}
         {...props}
       >
-        {children}
-        <SheetPrimitive.Close className="ring-offset-background focus:ring-ring data-[state=open]:bg-secondary absolute top-4 right-4 rounded-xs opacity-70 transition-opacity hover:opacity-100 focus:ring-2 focus:ring-offset-2 focus:outline-hidden disabled:pointer-events-none">
-          <XIcon className="size-4" />
+        {/* Close button */}
+        <SheetPrimitive.Close className="absolute top-6 right-6 opacity-70 hover:opacity-100 transition">
+          <XIcon className="w-6 h-6 text-gray-400 hover:text-white" />
           <span className="sr-only">Close</span>
         </SheetPrimitive.Close>
+
+        {/* Mobile menu layout */}
+        <nav className="flex flex-col space-y-8 mt-12 text-left">
+          {[
+            { label: "Home", id: "hero" },
+            { label: "Work", id: "work" },
+            { label: "About", id: "about" },
+            { label: "Contact", id: "contact" },
+          ].map((item) => (
+            <SheetPrimitive.Close asChild key={item.id}>
+              <button
+                onClick={() => scrollToSection(item.id)}
+                className="text-2xl font-semibold hover:text-gray-400 transition-colors"
+              >
+                {item.label}
+              </button>
+            </SheetPrimitive.Close>
+          ))}
+
+          <div className="pt-6">
+            <ScheduleDialog
+              text="Book"
+              className="w-full bg-white text-black rounded-full py-3 text-lg font-semibold hover:bg-gray-200 transition"
+            />
+          </div>
+        </nav>
       </SheetPrimitive.Content>
     </SheetPortal>
   )
